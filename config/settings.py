@@ -34,7 +34,7 @@ def get_llm_config():
     else:
         raise ValueError("Unsupported LLM provider")
 
-        model_config = {
+    model_config = {
         "model": model,
         "api_key": api_key
     }

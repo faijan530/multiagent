@@ -30,7 +30,30 @@ def create_user_proxy():
     )
 
 
+
 def create_group_chat(user_proxy, researcher, coder, reviewer, llm_config):
+
+    def custom_speaker_selection(last_speaker, groupchat):
+
+        if last_speaker is user_proxy:
+            return researcher
+
+        if last_speaker is researcher:
+            return coder
+
+        if last_speaker is coder:
+            return reviewer
+
+        if last_speaker is reviewer:
+            last_message = groupchat.messages[-1].get("content", "")
+
+            if "APPROVED" in last_message.upper():
+                return None
+
+            return coder
+
+        return None
+
     chat = GroupChat(
         agents=[
             user_proxy,
@@ -40,7 +63,7 @@ def create_group_chat(user_proxy, researcher, coder, reviewer, llm_config):
         ],
         messages=[],
         max_round=10,
-        speaker_selection_method="auto"
+        speaker_selection_method=custom_speaker_selection
     )
 
     manager = GroupChatManager(
@@ -49,6 +72,7 @@ def create_group_chat(user_proxy, researcher, coder, reviewer, llm_config):
     )
 
     return manager
+
 
 
 def save_conversation(chat_history):
